@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NMAS Marketing Study Hub | Sessions 1–8</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 3D Flashcard Flip */
+    .perspective { perspective: 1200px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.6); }
+
+    /* Confetti animation */
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall 2.6s ease-in forwards;
+    }
+
+    /* Pulse streak */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .pulse-glow { animation: pulseGlow 1.2s infinite; }
+
+    /* Smooth fade-in for tabs */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-animate { animation: fadeIn 0.25s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Confetti Container -->
+  <div id="confetti-container"></div>
+
+  <!-- App Shell -->
+  <div class="flex flex-1 min-h-screen">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 sticky top-0 h-screen z-30">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-teal-500 flex items-center justify-center text-white font-extrabold shadow-md">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">NMAS Marketing</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sessions 1–8 Hub</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto" id="sidebar-nav">
+        <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-house w-5 text-center"></i> Dashboard
+        </button>
+        <button data-tab="lessons" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-book-open w-5 text-center"></i> Lesson Explorer
+        </button>
+        <button data-tab="vocab" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-layer-group w-5 text-center"></i> Vocab & Flashcards
+        </button>
+        <button data-tab="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-clipboard-question w-5 text-center"></i> Quiz Bank (64+16)
+        </button>
+        <button data-tab="rush" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-bolt w-5 text-center text-amber-500"></i> Question Rush
+        </button>
+        <button data-tab="games" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i class="fa-solid fa-gamepad w-5 text-center text-teal-500"></i> Study Games
+        </button>
+      </nav>
+
+      <!-- Sidebar Stats Mini Card -->
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="bg-indigo-50 dark:bg-indigo-950/50 rounded-xl p-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
+            <span><i class="fa-solid fa-star text-amber-400 mr-1"></i> <span id="sidebar-xp">0</span> XP</span>
+            <span id="sidebar-streak"><i class="fa-solid fa-fire text-orange-500 mr-1"></i>0</span>
+          </div>
+          <div class="w-full bg-indigo-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+            <div id="sidebar-mastery-bar" class="bg-gradient-to-r from-indigo-500 to-teal-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1"><span id="sidebar-mastery-text">0%</span> Mastery</p>
+        </div>
+
+        <button id="theme-toggle-desktop" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-moon dark:hidden"></i>
+          <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          <span class="dark:hidden">Dark Mode</span>
+          <span class="hidden dark:inline">Light Mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Mobile Top Bar -->
+      <header class="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-teal-500 flex items-center justify-center text-white font-bold shadow">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-tight">NMAS Marketing</h1>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400"><span id="mobile-xp">0</span> XP · <span id="mobile-streak">0</span>🔥 streak</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-mobile" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+            <i class="fa-solid fa-moon dark:hidden"></i>
+            <i class="fa-solid fa-sun hidden dark:inline text-amber-400"></i>
+          </button>
+          <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-indigo-600 text-white">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Drawer Nav -->
+      <div id="mobile-drawer" class="hidden lg:hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm">
+        <div class="w-64 bg-white dark:bg-slate-900 h-full p-4 flex flex-col shadow-xl">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-200 dark:border-slate-800">
+            <span class="font-bold">Menu</span>
+            <button id="mobile-drawer-close" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <nav class="space-y-1 flex-1">
+            <button data-tab="dashboard" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-house w-5"></i> Dashboard</button>
+            <button data-tab="lessons" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-book-open w-5"></i> Lesson Explorer</button>
+            <button data-tab="vocab" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-layer-group w-5"></i> Vocab & Flashcards</button>
+            <button data-tab="quiz" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-clipboard-question w-5"></i> Quiz Bank (64+16)</button>
+            <button data-tab="rush" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-bolt w-5 text-amber-500"></i> Question Rush</button>
+            <button data-tab="games" class="nav-btn-mobile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium"><i class="fa-solid fa-gamepad w-5 text-teal-500"></i> Study Games</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+
+        <!-- 1. DASHBOARD -->
+        <section id="tab-dashboard" class="tab-section tab-animate space-y-6">
+          <div class="bg-gradient-to-r from-indigo-600 via-indigo-500 to-teal-500 rounded-2xl p-6 sm:p-8 text-white shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold mb-3">New Mansoura American School · Chapters 1 & 2</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Master Marketing Sessions 1–8</h2>
+              <p class="text-indigo-100 mt-1 text-sm sm:text-base max-w-xl">Interactive lessons, 40+ flashcards, all 64 MCQs, 16 essay rubrics, timed Question Rush, and 4 study games.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="switchTab('rush')" class="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold rounded-xl shadow-md transition flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-bolt"></i> Question Rush
+              </button>
+              <button onclick="switchTab('games')" class="px-5 py-3 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-xl border border-white/30 transition flex items-center gap-2 text-sm">
+                <i class="fa-solid fa-gamepad"></i> Play Games
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i class="fa-solid fa-star"></i></div>
+                <div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Total XP</p>
+                  <p class="text-xl font-extrabold" id="dash-xp">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-100 dark:bg-orange-900/40 text-orange-600 dark:text-orange-400 flex items-center justify-center"><i class="fa-solid fa-fire"></i></div>
+                <div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Current Streak</p>
+                  <p class="text-xl font-extrabold" id="dash-streak">0</p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 flex items-center justify-center"><i class="fa-solid fa-layer-group"></i></div>
+                <div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Cards Mastered</p>
+                  <p class="text-xl font-extrabold"><span id="dash-cards">0</span>/<span id="dash-cards-total">0</span></p>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></div>
+                <div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Rush High Score</p>
+                  <p class="text-xl font-extrabold" id="dash-rush-best">0</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sessions Breakdown -->
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-bold">Sessions 1–8 Progress</h3>
+              <button onclick="resetProgress()" class="text-xs text-rose-500 hover:underline font-medium">Reset Progress</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="dashboard-sessions-grid"></div>
+          </div>
+        </section>
+
+        <!-- 2. LESSON EXPLORER -->
+        <section id="tab-lessons" class="tab-section hidden tab-animate space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold">Lesson Explorer</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Clean, structured notes for Sessions 1–8. Click "Mark Complete" to earn +50 XP!</p>
+            </div>
+            <select id="lesson-selector" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium focus:ring-2 focus:ring-indigo-500 outline-none">
+              <option value="1">Session 1: Marketing Fundamentals</option>
+              <option value="2">Session 2: Markets & Value Propositions</option>
+              <option value="3">Session 3: Orientations & 4 Ps</option>
+              <option value="4">Session 4: CRM & Capturing Value</option>
+              <option value="5">Session 5: Customer Groups & Landscape</option>
+              <option value="6">Session 6: Applied Workshop 1</option>
+              <option value="7">Session 7: Strategic Planning & Mission</option>
+              <option value="8">Session 8: BCG Matrix & Growth Grid</option>
+            </select>
+          </div>
+          <div id="lesson-pills" class="flex flex-wrap gap-2"></div>
+          <div id="lesson-content" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6"></div>
+        </section>
+
+        <!-- 3. VOCAB & FLASHCARDS -->
+        <section id="tab-vocab" class="tab-section hidden tab-animate space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold">Vocab & Key Terms</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">Study 42 essential terms via 3D Flashcards or the searchable Glossary.</p>
+            </div>
+            <div class="inline-flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+              <button id="vocab-mode-flashcards" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm transition">Flashcards</button>
+              <button id="vocab-mode-glossary" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 transition">Glossary</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="vocab-session-filter" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">All Sessions (1–8)</option>
+              <option value="1">Session 1</option>
+              <option value="2">Session 2</option>
+              <option value="3">Session 3</option>
+              <option value="4">Session 4</option>
+              <option value="5">Session 5</option>
+              <option value="6">Session 6</option>
+              <option value="7">Session 7</option>
+              <option value="8">Session 8</option>
+            </select>
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="vocab-search" type="text" placeholder="Search terms or definitions..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <!-- Flashcard Mode -->
+          <div id="flashcard-view" class="space-y-5 max-w-xl mx-auto">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span id="fc-counter">Card 1 of 10</span>
+              <span id="fc-status-badge" class="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800">Unseen</span>
+            </div>
+
+            <div class="perspective h-72 cursor-pointer" onclick="flipFlashcard()">
+              <div id="flashcard-inner" class="preserve-3d relative w-full h-full">
+                <!-- Front -->
+                <div class="backface-hidden absolute inset-0 bg-gradient-to-br from-white to-indigo-50 dark:from-slate-900 dark:to-indigo-950/60 border-2 border-indigo-200 dark:border-indigo-800 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                  <span id="fc-session-tag" class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-3">Session 1</span>
+                  <h3 id="fc-term" class="text-2xl sm:text-3xl font-extrabold">Marketing</h3>
+                  <p class="text-xs text-slate-400 mt-6"><i class="fa-solid fa-rotate mr-1"></i> Tap card to flip</p>
+                </div>
+                <!-- Back -->
+                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-teal-600 text-white rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-lg">
+                  <span class="text-xs font-bold uppercase tracking-wider text-indigo-200 mb-2">Definition</span>
+                  <p id="fc-def" class="text-base sm:text-lg font-medium leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center gap-3 flex-wrap">
+              <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold"><i class="fa-solid fa-arrow-left"></i></button>
+              <button onclick="markFlashcard(false)" class="px-5 py-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 font-semibold text-sm"><i class="fa-solid fa-clock mr-1"></i> Still Learning</button>
+              <button onclick="markFlashcard(true)" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm shadow"><i class="fa-solid fa-check mr-1"></i> Got It! (+10 XP)</button>
+              <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold"><i class="fa-solid fa-arrow-right"></i></button>
+              <button onclick="shuffleFlashcards()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold" title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+            </div>
+          </div>
+
+          <!-- Glossary Mode -->
+          <div id="glossary-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 4. PRACTICE QUIZ BANK -->
+        <section id="tab-quiz" class="tab-section hidden tab-animate space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold">Practice Quiz Bank</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">All 64 homework MCQs + 16 Essay Questions with model answer rubrics.</p>
+            </div>
+            <div class="inline-flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+              <button id="quiz-type-mcq" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm transition">64 MCQs</button>
+              <button id="quiz-type-essay" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-400 transition">16 Essays</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="quiz-session-filter" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">All Sessions Mix</option>
+              <option value="1">Session 1 (8 MCQs / 2 Essays)</option>
+              <option value="2">Session 2 (8 MCQs / 2 Essays)</option>
+              <option value="3">Session 3 (8 MCQs / 2 Essays)</option>
+              <option value="4">Session 4 (8 MCQs / 2 Essays)</option>
+              <option value="5">Session 5 (8 MCQs / 2 Essays)</option>
+              <option value="6">Session 6 (8 MCQs / 2 Essays)</option>
+              <option value="7">Session 7 (8 MCQs / 2 Essays)</option>
+              <option value="8">Session 8 (8 MCQs / 2 Essays)</option>
+            </select>
+            <button id="quiz-reset-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium">
+              <i class="fa-solid fa-rotate-right mr-1"></i> Reset Answers
+            </button>
+            <span id="quiz-score-pill" class="ml-auto px-4 py-2 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-sm font-bold">Score: 0 / 0</span>
+          </div>
+
+          <div id="quiz-mcq-list" class="space-y-4"></div>
+          <div id="quiz-essay-list" class="hidden space-y-4"></div>
+        </section>
+
+        <!-- 5. QUESTION RUSH -->
+        <section id="tab-rush" class="tab-section hidden tab-animate space-y-6">
+          <div id="rush-setup" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 text-center max-w-2xl mx-auto shadow-sm space-y-6">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white text-3xl flex items-center justify-center mx-auto shadow-lg">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+              <h2 class="text-3xl font-extrabold">Question Rush</h2>
+              <p class="text-slate-500 dark:text-slate-400 mt-2 text-sm sm:text-base">Answer as many MCQs from Sessions 1–8 as you can before time runs out! Build combos for x2, x3, and x5 multipliers. Hit 5-in-a-row for <strong>+5s bonus time</strong>!</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-md mx-auto">
+              <button onclick="setRushTime(60)" id="rush-t60" class="py-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 font-bold text-sm">60 Seconds</button>
+              <button onclick="setRushTime(90)" id="rush-t90" class="py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm">90 Seconds</button>
+              <button onclick="toggleRushLives()" id="rush-lives-btn" class="col-span-2 sm:col-span-1 py-3 rounded-xl border-2 border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 font-bold text-sm">3 Hearts: ON</button>
+            </div>
+
+            <button onclick="startRush()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-extrabold text-lg shadow-lg transition transform hover:scale-105">
+              <i class="fa-solid fa-play mr-2"></i> Start Rush!
+            </button>
+          </div>
+
+          <div id="rush-playing" class="hidden max-w-2xl mx-auto space-y-5">
+            <!-- HUD -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="px-3.5 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-extrabold text-lg">
+                  <i class="fa-solid fa-clock mr-1"></i> <span id="rush-timer">60</span>s
+                </div>
+                <div id="rush-hearts" class="text-rose-500 text-lg tracking-widest">❤️❤️❤️</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div id="rush-combo-badge" class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold text-sm">x1</div>
+                <div class="font-extrabold text-lg">Score: <span id="rush-score">0</span></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-md space-y-5">
+              <span id="rush-q-session" class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">Session 1</span>
+              <h3 id="rush-q-text" class="text-lg sm:text-xl font-bold leading-snug"></h3>
+              <div id="rush-options" class="grid grid-cols-1 gap-3"></div>
+            </div>
+          </div>
+
+          <div id="rush-gameover" class="hidden max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-md space-y-6">
+            <div class="text-center space-y-2">
+              <div class="text-5xl">🏁</div>
+              <h2 class="text-3xl font-extrabold">Rush Over!</h2>
+              <p class="text-slate-500 dark:text-slate-400">Great hustle! Here's your breakdown:</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Final Score</p>
+                <p id="rush-final-score" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">0</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-teal-50 dark:bg-teal-950/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Accuracy</p>
+                <p id="rush-final-acc" class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">0%</p>
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Best Score</p>
+                <p id="rush-final-best" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400">0</p>
+              </div>
+            </div>
+            <div id="rush-missed-container" class="space-y-2">
+              <h4 class="font-bold text-sm text-rose-500">Review Missed Questions:</h4>
+              <div id="rush-missed-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="flex justify-center gap-3">
+              <button onclick="startRush()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Play Again</button>
+              <button onclick="showRushSetup()" class="px-6 py-3 rounded-xl border border-slate-200 dark:border-slate-700 font-bold">Settings</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. STUDY GAMES -->
+        <section id="tab-games" class="tab-section hidden tab-animate space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold">Interactive Study Games</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400">Learn by playing! Earn XP for every correct match or classification.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button onclick="openGame('match')" class="game-card-btn p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left transition shadow-sm space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl"><i class="fa-solid fa-puzzle-piece"></i></div>
+              <h3 class="font-bold">Term Match Game</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Pair 6 key marketing terms with their definitions fast!</p>
+            </button>
+            <button onclick="openGame('bcg')" class="game-card-btn p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 text-left transition shadow-sm space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl"><i class="fa-solid fa-table-cells-large"></i></div>
+              <h3 class="font-bold">BCG Matrix Classifier</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Classify SBUs as Star, Cash Cow, Question Mark, or Dog.</p>
+            </button>
+            <button onclick="openGame('customer')" class="game-card-btn p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-teal-500 text-left transition shadow-sm space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
+              <h3 class="font-bold">Customer Group Sorter</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Sort into Strangers, Butterflies, True Friends, Barnacles.</p>
+            </button>
+            <button onclick="openGame('orientation')" class="game-card-btn p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-500 text-left transition shadow-sm space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+              <h3 class="font-bold">Orientation Detective</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Match scenarios to the 5 marketing orientations.</p>
+            </button>
+          </div>
+
+          <div id="game-arena" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm min-h-[300px] flex flex-col justify-center">
+            <div class="text-center text-slate-400 space-y-2">
+              <i class="fa-solid fa-gamepad text-4xl"></i>
+              <p class="font-medium">Choose a game above to start playing!</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- DATA & APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. STATE & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nmas_marketing_hub_v1';
+    let state = {
+      xp: 0,
+      streak: 0,
+      rushBest: 0,
+      completedSessions: [],
+      masteredCards: [],
+      quizAnswers: {}, // { qId: selectedIndex }
+      dark: false
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
+      applyTheme();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateStatsUI();
+    }
+
+    function addXP(amount, msg) {
+      state.xp += amount;
+      saveState();
+      if (msg) showToast(`+${amount} XP · ${msg}`, 'success');
+    }
+
+    function resetProgress() {
+      // Custom inline confirmation toast instead of confirm()
+      state = { xp: 0, streak: 0, rushBest: 0, completedSessions: [], masteredCards: [], quizAnswers: {}, dark: state.dark };
+      saveState();
+      renderDashboard();
+      renderQuizMCQs();
+      updateFlashcardUI();
+      showToast('Progress has been reset.', 'info');
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.dark) html.classList.add('dark');
+      else html.classList.remove('dark');
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-teal-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warn: 'bg-amber-500 text-slate-900'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#6366f1', '#14b8a6', '#f59e0b', '#f43f5e', '#38bdf8'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.5) + 's';
+        piece.style.animationDuration = (2 + Math.random() * 1.2) + 's';
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }
+    }
+
+    // =========================================================================
+    // 2. DATA: LESSONS (SESSIONS 1–8)
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 1,
+        shortTitle: 'Marketing Fundamentals',
+        title: 'Session 1: Marketing Fundamentals & the 5-Step Process',
+        objective: 'Define marketing and its twofold goal, outline the five-step marketing process, and distinguish needs, wants, and demands and the forms of market offerings.',
+        sections: [
+          {
+            heading: 'What Is Marketing?',
+            bullets: [
+              '<strong>Marketing</strong> is managing profitable customer relationships.',
+              'It is the process by which companies create value for customers and build strong customer relationships to capture value in return.',
+              '<strong>Twofold Goal:</strong> (1) Attract new customers by promising superior value, and (2) Keep and grow current customers by delivering satisfaction.',
+              '<strong>Iceberg Analogy:</strong> Selling and advertising are only the <em>tip of the marketing iceberg</em>—part of a larger marketing mix.',
+              'Old sense: making a sale ("telling and selling"). New sense: satisfying customer needs.'
+            ]
+          },
+          {
+            heading: 'The 5-Step Marketing Process',
+            table: {
+              headers: ['Step', 'Description'],
+              rows: [
+                ['1', 'Understand the marketplace and customer needs and wants'],
+                ['2', 'Design a customer-driven marketing strategy'],
+                ['3', 'Construct a marketing program that delivers superior value'],
+                ['4', 'Build profitable relationships and create customer satisfaction (delight)'],
+                ['5', 'Capture value from customers to create profit and customer equity']
+              ]
+            }
+          },
+          {
+            heading: 'Needs, Wants, Demands & Market Offerings',
+            bullets: [
+              '<strong>Needs:</strong> States of deprivation (Physical: food/safety; Social: belonging/affection; Individual: knowledge/self-expression). Marketers do not create needs.',
+              '<strong>Wants:</strong> Form human needs take as shaped by culture and personality. <em>Example:</em> An American needs food but wants a Big Mac, fries, and a soft drink.',
+              '<strong>Demands:</strong> Human wants backed by <strong>buying power</strong>.',
+              '<strong>Market Offerings:</strong> Combination of products, services, information, or experiences offered to satisfy a need or want.',
+              '<strong>Services:</strong> Essentially intangible activities/benefits that do not result in ownership (banking, airline, hotel).',
+              '<strong>Marketing Myopia:</strong> Paying more attention to the specific products offered than to the benefits and experiences they produce.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: 'Markets & Value Prop',
+        title: 'Session 2: Markets, Customer-Driven Strategy & Value Propositions',
+        objective: 'Explain customer value and satisfaction, exchanges, and markets, and describe how marketing managers choose target customers and a value proposition.',
+        sections: [
+          {
+            heading: 'Value, Satisfaction, Exchanges & Markets',
+            bullets: [
+              '<strong>Expectations Balance:</strong> Too low = may satisfy buyers but fail to attract enough. Too high = buyers will be disappointed.',
+              '<strong>Exchange:</strong> The act of obtaining a desired object from someone by offering something in return.',
+              '<strong>Market:</strong> The set of actual and potential buyers of a product or service who share a particular need or want.',
+              '<strong>Marketing System Actors:</strong> Suppliers, the company, competitors, intermediaries, and end users (consumers).',
+              '<strong>Environmental Forces:</strong> Technological, political-legal, social-cultural, demographic, and economic.'
+            ]
+          },
+          {
+            heading: 'Marketing Management: The Two Key Questions',
+            bullets: [
+              '<strong>Marketing Management:</strong> The art and science of choosing target markets and building profitable relationships with them.',
+              '<strong>Question 1:</strong> What customers will we serve? (<em>Target market</em>)',
+              '<strong>Question 2:</strong> How can we serve these customers best? (<em>Value proposition</em>)'
+            ]
+          },
+          {
+            heading: 'Segmentation, Targeting, Demarketing & Value Proposition',
+            bullets: [
+              '<strong>Market Segmentation:</strong> Dividing a market into groups of customers.',
+              '<strong>Target Marketing:</strong> Selecting which segments to go after.',
+              '<strong>Demarketing:</strong> Reducing the number of customers or shifting their demand temporarily or permanently when demand is excessive.',
+              '<strong>Value Proposition:</strong> The set of benefits/values promised to satisfy needs. Answers: <em>"Why should I buy your brand rather than a competitor\'s?"</em>'
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: 'Orientations & 4 Ps',
+        title: 'Session 3: Marketing Management Orientations & the 4 Ps',
+        objective: 'Compare the five marketing management orientations and describe the marketing mix (the four Ps).',
+        sections: [
+          {
+            heading: 'The Five Marketing Management Orientations',
+            table: {
+              headers: ['Concept', 'Core Belief & Focus'],
+              rows: [
+                ['1. Production', 'Consumers favor products that are available and highly affordable. Risk of marketing myopia.'],
+                ['2. Product', 'Consumers favor products with the most quality, performance, and innovative features. Risk of myopia.'],
+                ['3. Selling', 'Consumers will not buy enough unless the firm undertakes large-scale selling & promotion. Used for unsought goods; inside-out view.'],
+                ['4. Marketing', 'Achieving goals depends on knowing target needs/wants and delivering satisfaction better than rivals. "Sense and respond" (outside-in).'],
+                ['5. Societal Marketing', 'Balances company profits, consumer wants, and society\'s interests (sustainable marketing).']
+              ]
+            }
+          },
+          {
+            heading: 'Selling Concept vs. Marketing Concept',
+            table: {
+              headers: ['Dimension', 'Selling Concept', 'Marketing Concept'],
+              rows: [
+                ['Starting point', 'Factory', 'Market'],
+                ['Focus', 'Existing products', 'Customer needs'],
+                ['Means', 'Selling & promoting', 'Integrated marketing'],
+                ['Ends', 'Profits through sales volume', 'Profits through customer satisfaction'],
+                ['Perspective', 'Inside-out (short-term)', 'Outside-in (long-term)']
+              ]
+            }
+          },
+          {
+            heading: 'The Marketing Mix (4 Ps)',
+            bullets: [
+              '<strong>Product:</strong> Create a need-satisfying market offering.',
+              '<strong>Price:</strong> Decide how much to charge for the offering.',
+              '<strong>Place:</strong> Decide how to make the offering available to target consumers.',
+              '<strong>Promotion:</strong> Communicate with target customers and persuade them of the offering\'s merits.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: 'CRM & Capturing Value',
+        title: 'Session 4: CRM & Capturing Value',
+        objective: 'Explain CRM, perceived value, satisfaction, loyalty, CLV, share of customer, and customer equity.',
+        sections: [
+          {
+            heading: 'Customer Relationship Management (CRM)',
+            bullets: [
+              '<strong>Narrow Definition:</strong> A customer data management activity—managing detailed info and "touch points" to maximize loyalty.',
+              '<strong>Broad Definition:</strong> Overall process of building and maintaining profitable customer relationships by delivering superior value and satisfaction.',
+              '<strong>Customer-Perceived Value:</strong> Evaluation of the difference between all benefits and all costs of an offering relative to competitors.',
+              '<strong>Satisfaction Levels:</strong> Falls short = <em>Dissatisfied</em> | Matches = <em>Satisfied</em> | Exceeds = <em>Delighted</em>.',
+              '<strong>Customer Evangelists:</strong> Delighted customers who repeat-purchase and spread favorable word of mouth.'
+            ]
+          },
+          {
+            heading: 'Step 5: Capturing Value from Customers',
+            bullets: [
+              '<strong>Customer Lifetime Value (CLV):</strong> The entire stream of purchases a customer makes over a lifetime of patronage. Losing a customer loses CLV, not just one sale.',
+              '<strong>Share of Customer:</strong> The share a company gets of a customer\'s purchasing in its product categories (grown via cross-sell & up-sell).',
+              '<strong>Customer Equity:</strong> Total combined CLV of all current and potential customers. Sales/market share reflect the <em>past</em>; customer equity suggests the <em>future</em>.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: 'Groups & Landscape',
+        title: 'Session 5: Customer Relationship Groups & New Marketing Landscape',
+        objective: 'Classify customers into the four relationship groups, identify the five landscape trends, and review Chapter 1.',
+        sections: [
+          {
+            heading: 'The 4 Customer Relationship Groups (2x2 Grid)',
+            table: {
+              headers: ['Group', 'Profitability / Loyalty', 'Strategy'],
+              rows: [
+                ['Strangers', 'Low profit, little loyalty', 'Don\'t invest anything in them'],
+                ['Butterflies', 'Profitable, not loyal (short-term)', 'Enjoy them briefly; don\'t try to convert'],
+                ['True Friends', 'Both profitable & loyal (long-term)', 'Continuous investment to delight & retain'],
+                ['Barnacles', 'Highly loyal, low profit', 'Manage differently with low-cost approach']
+              ]
+            }
+          },
+          {
+            heading: 'Five Trends of the New Marketing Landscape',
+            bullets: [
+              '1. <strong>The uncertain economic environment</strong>',
+              '2. <strong>The digital age</strong> (the Internet & connectivity)',
+              '3. <strong>Rapid globalization</strong>',
+              '4. <strong>Sustainable marketing</strong> (social responsibility)',
+              '5. <strong>The growth of not-for-profit marketing</strong>'
+            ]
+          }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: 'Applied Workshop 1',
+        title: 'Session 6: Activity Workshop 1 — Applying Marketing Fundamentals',
+        objective: 'Apply Chapter 1 concepts to real businesses: customer map A–F and marketing orientations.',
+        sections: [
+          {
+            heading: 'Activity 2: Interactive Customer Map (A–F)',
+            html: `
+              <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Six customers scored on Loyalty (0–10) and Profitability (0–10). Hover or click each point to see its classification!</p>
+              <div class="relative w-full max-w-md mx-auto aspect-square bg-slate-100 dark:bg-slate-800 rounded-2xl border-2 border-slate-300 dark:border-slate-700 p-4 grid grid-cols-2 grid-rows-2">
+                <div class="border-r border-b border-dashed border-amber-500/70 flex items-start justify-start p-2 text-xs font-bold text-amber-600 dark:text-amber-400">Butterflies</div>
+                <div class="border-b border-dashed border-amber-500/70 flex items-start justify-end p-2 text-xs font-bold text-teal-600 dark:text-teal-400">True Friends</div>
+                <div class="border-r border-dashed border-amber-500/70 flex items-end justify-start p-2 text-xs font-bold text-slate-500">Strangers</div>
+                <div class="flex items-end justify-end p-2 text-xs font-bold text-indigo-600 dark:text-indigo-400">Barnacles</div>
+
+                <button onclick="showToast('Customer A (Loyalty 2, Profit 8): Butterfly — Enjoy briefly!','warn')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-indigo-900 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:20%; bottom:80%;">A</button>
+                <button onclick="showToast('Customer B (Loyalty 8, Profit 9): True Friend — Invest continuously!','success')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-teal-600 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:80%; bottom:90%;">B</button>
+                <button onclick="showToast('Customer C (Loyalty 9, Profit 2): Barnacle — Low-cost approach.','info')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-indigo-600 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:90%; bottom:20%;">C</button>
+                <button onclick="showToast('Customer D (Loyalty 2, Profit 2): Stranger — Do not invest.','error')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-slate-600 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:20%; bottom:20%;">D</button>
+                <button onclick="showToast('Customer E (Loyalty 7, Profit 7): True Friend — Invest continuously!','success')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-teal-600 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:70%; bottom:70%;">E</button>
+                <button onclick="showToast('Customer F (Loyalty 3, Profit 6): Butterfly — Enjoy briefly!','warn')" class="absolute w-9 h-9 -ml-4.5 -mb-4.5 rounded-full bg-indigo-900 text-white font-bold text-sm shadow-lg hover:scale-110 transition" style="left:30%; bottom:60%;">F</button>
+              </div>
+              <div class="flex justify-between max-w-md mx-auto text-[11px] font-semibold text-slate-500 mt-2">
+                <span>Low Loyalty (0)</span><span>Projected Loyalty →</span><span>High Loyalty (10)</span>
+              </div>
+            `
+          },
+          {
+            heading: 'Activity 3: Scenario Orientation Keys',
+            bullets: [
+              'Card 1 (lowering costs & wide availability) → <strong>Production concept</strong>',
+              'Card 2 (adding features without asking customers) → <strong>Product concept</strong>',
+              'Card 3 (heavy promotion for unsought goods) → <strong>Selling concept</strong>',
+              'Card 4 (studying needs & beating rivals on satisfaction) → <strong>Marketing concept</strong>',
+              'Card 5 (balancing profits, wants, & society well-being) → <strong>Societal marketing concept</strong>'
+            ]
+          }
+        ]
+      },
+      {
+        id: 7,
+        shortTitle: 'Strategic Planning',
+        title: 'Session 7: Company-Wide Strategic Planning & Market-Oriented Mission',
+        objective: 'Explain strategic planning, define a market-oriented mission, set company objectives, and introduce SBUs.',
+        sections: [
+          {
+            heading: 'Company-Wide Strategic Planning',
+            bullets: [
+              '<strong>Strategic Planning:</strong> Developing and maintaining a strategic fit between the organization\'s goals and capabilities and its changing marketing opportunities.',
+              '<strong>Annual & Long-Range Plans:</strong> Deal with current businesses and how to keep them going.',
+              '<strong>Strategic Plan:</strong> Adapting the firm to take advantage of opportunities in a constantly changing environment.',
+              '<strong>4-Step Process:</strong> (1) Defining the company mission → (2) Setting objectives & goals → (3) Designing the business portfolio → (4) Planning marketing & functional strategies.'
+            ]
+          },
+          {
+            heading: 'Market-Oriented Mission Statement',
+            bullets: [
+              'Acts as an <strong>"invisible hand"</strong> that guides people in the organization.',
+              'Should be <strong>market-oriented</strong> (satisfying basic customer needs), NOT product-oriented ("We make furniture").',
+              'Should NOT be stated as making more sales or profits—profits are only a reward for creating value.'
+            ]
+          },
+          {
+            heading: 'Business Portfolio & SBUs',
+            bullets: [
+              '<strong>Business Portfolio:</strong> The collection of businesses and products that make up the company.',
+              '<strong>Strategic Business Unit (SBU):</strong> A company division, a product line within a division, or a single product/brand.',
+              'Standard portfolio methods evaluate SBUs on <strong>market attractiveness</strong> and <strong>strength of the SBU\'s position</strong>.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 8,
+        shortTitle: 'BCG Matrix & Growth',
+        title: 'Session 8: Business Portfolio Analysis & Growth Strategies',
+        objective: 'Apply the BCG growth-share matrix, explain its limitations, and describe growth & downsizing strategies.',
+        sections: [
+          {
+            heading: 'BCG Growth-Share Matrix',
+            table: {
+              headers: ['SBU Type', 'Growth / Share', 'Description'],
+              rows: [
+                ['Stars', 'High growth, High share', 'Need heavy investment to finance rapid growth. Later turn into cash cows.'],
+                ['Cash Cows', 'Low growth, High share', 'Established & successful; produce cash to pay bills and support other SBUs.'],
+                ['Question Marks', 'High growth, Low share', 'Require lots of cash to hold share. Decide which to build into stars or phase out.'],
+                ['Dogs', 'Low growth, Low share', 'May maintain themselves but do not promise to be large sources of cash.']
+              ]
+            },
+            bullets: [
+              '<strong>Vertical axis:</strong> Market growth rate (market attractiveness). <strong>Horizontal axis:</strong> Relative market share (company strength).',
+              '<strong>4 SBU Strategies:</strong> Build, Hold, Harvest, Divest.',
+              '<strong>Matrix Limitations:</strong> Difficult, time-consuming, costly to implement; hard to define SBUs; give little advice for planning the future.'
+            ]
+          },
+          {
+            heading: 'Product/Market Expansion Grid (Growth Strategies)',
+            table: {
+              headers: ['Strategy', 'Products / Markets', 'Meaning'],
+              rows: [
+                ['Market Penetration', 'Existing / Existing', 'More sales without changing the original product.'],
+                ['Market Development', 'Existing / New', 'New demographic or geographic markets for current products.'],
+                ['Product Development', 'New / Existing', 'Modified or new products to current markets.'],
+                ['Diversification', 'New / New', 'Starting up or buying businesses beyond current products & markets.']
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. DATA: VOCAB / KEY TERMS (42 TERMS)
+    // =========================================================================
+    const VOCAB = [
+      { id: 'v1', s: 1, term: 'Marketing', def: 'The process by which companies create value for customers and build strong customer relationships in order to capture value in return.' },
+      { id: 'v2', s: 1, term: 'Needs', def: 'States of felt deprivation (physical, social, and individual).' },
+      { id: 'v3', s: 1, term: 'Wants', def: 'The form human needs take as they are shaped by culture and individual personality.' },
+      { id: 'v4', s: 1, term: 'Demands', def: 'Human wants that are backed by buying power.' },
+      { id: 'v5', s: 1, term: 'Market Offerings', def: 'Some combination of products, services, information, or experiences offered to a market to satisfy a need or want.' },
+      { id: 'v6', s: 1, term: 'Services', def: 'Activities or benefits offered for sale that are essentially intangible and do not result in ownership.' },
+      { id: 'v7', s: 1, term: 'Marketing Myopia', def: 'The mistake of paying more attention to the specific products offered than to the benefits and experiences they produce.' },
+      { id: 'v8', s: 1, term: 'Twofold Goal of Marketing', def: 'Attract new customers by promising superior value, and keep and grow current customers by delivering satisfaction.' },
+      { id: 'v9', s: 2, term: 'Exchange', def: 'The act of obtaining a desired object from someone by offering something in return.' },
+      { id: 'v10', s: 2, term: 'Market', def: 'The set of actual and potential buyers of a product or service.' },
+      { id: 'v11', s: 2, term: 'Marketing Management', def: 'The art and science of choosing target markets and building profitable relationships with them.' },
+      { id: 'v12', s: 2, term: 'Market Segmentation', def: 'Dividing a market into distinct groups of buyers with different needs or behaviors.' },
+      { id: 'v13', s: 2, term: 'Target Marketing', def: 'Evaluating each market segment\'s attractiveness and selecting one or more segments to enter.' },
+      { id: 'v14', s: 2, term: 'Demarketing', def: 'Reducing the number of customers or shifting their demand temporarily or permanently when demand is excessive.' },
+      { id: 'v15', s: 2, term: 'Value Proposition', def: 'The set of benefits or values a company promises to deliver to satisfy customer needs.' },
+      { id: 'v16', s: 3, term: 'Production Concept', def: 'Consumers favor products that are available and highly affordable; focus on efficiency.' },
+      { id: 'v17', s: 3, term: 'Product Concept', def: 'Consumers favor products offering the most quality, performance, and innovative features.' },
+      { id: 'v18', s: 3, term: 'Selling Concept', def: 'Consumers will not buy enough unless the firm undertakes a large-scale selling and promotion effort.' },
+      { id: 'v19', s: 3, term: 'Marketing Concept', def: 'Achieving goals depends on knowing target needs and delivering satisfaction better than competitors ("sense and respond").' },
+      { id: 'v20', s: 3, term: 'Societal Marketing Concept', def: 'Delivering value in a way that maintains or improves both the consumer\'s and society\'s well-being.' },
+      { id: 'v21', s: 3, term: 'Marketing Mix (4 Ps)', def: 'Product, Price, Place, and Promotion—the tools used to carry out the marketing strategy.' },
+      { id: 'v22', s: 4, term: 'CRM (Broad)', def: 'The overall process of building and maintaining profitable customer relationships by delivering superior value and satisfaction.' },
+      { id: 'v23', s: 4, term: 'Customer-Perceived Value', def: 'The customer\'s evaluation of the difference between all benefits and all costs of an offering relative to rivals.' },
+      { id: 'v24', s: 4, term: 'Customer Satisfaction', def: 'The extent to which a product\'s perceived performance matches a buyer\'s expectations.' },
+      { id: 'v25', s: 4, term: 'Customer Evangelists', def: 'Delighted customers who remain loyal and spread favorable word of mouth.' },
+      { id: 'v26', s: 4, term: 'Customer Lifetime Value', def: 'The entire stream of purchases a customer would make over a lifetime of patronage.' },
+      { id: 'v27', s: 4, term: 'Share of Customer', def: 'The portion of the customer\'s purchasing that a company gets in its product categories.' },
+      { id: 'v28', s: 4, term: 'Customer Equity', def: 'Total combined customer lifetime values of all current and potential customers.' },
+      { id: 'v29', s: 5, term: 'Strangers', def: 'Customers with low profitability and little projected loyalty. Strategy: don\'t invest.' },
+      { id: 'v30', s: 5, term: 'Butterflies', def: 'Customers who are profitable but not loyal (short-term). Strategy: enjoy them briefly.' },
+      { id: 'v31', s: 5, term: 'True Friends', def: 'Customers who are both profitable and loyal (long-term). Strategy: invest continuously.' },
+      { id: 'v32', s: 5, term: 'Barnacles', def: 'Customers who are highly loyal but not very profitable. Strategy: manage differently.' },
+      { id: 'v33', s: 5, term: 'The Digital Age', def: 'Trend of the new marketing landscape driven by the Internet and global networks.' },
+      { id: 'v34', s: 7, term: 'Strategic Planning', def: 'Developing and maintaining a strategic fit between goals/capabilities and changing marketing opportunities.' },
+      { id: 'v35', s: 7, term: 'Mission Statement', def: 'A statement of the organization\'s purpose—an "invisible hand" guiding people.' },
+      { id: 'v36', s: 7, term: 'Business Portfolio', def: 'The collection of businesses and products that make up the company.' },
+      { id: 'v37', s: 7, term: 'SBU', def: 'Strategic Business Unit: a division, product line, or single product/brand.' },
+      { id: 'v38', s: 8, term: 'Stars', def: 'High-growth, high-share SBUs needing heavy investment.' },
+      { id: 'v39', s: 8, term: 'Cash Cows', def: 'Low-growth, high-share SBUs that produce cash to support other units.' },
+      { id: 'v40', s: 8, term: 'Question Marks', def: 'High-growth, low-share SBUs needing cash to build into stars or phase out.' },
+      { id: 'v41', s: 8, term: 'Dogs', def: 'Low-growth, low-share SBUs with little cash promise.' },
+      { id: 'v42', s: 8, term: 'Diversification', def: 'Starting up or buying businesses beyond current products and markets.' }
+    ];
+
+    // =========================================================================
+    // 4. DATA: ALL 64 HOMEWORK MCQS (8 PER SESSION)
+    // =========================================================================
+    const MCQS = [
+      // Session 1
+      { id: 's1q1', s: 1, q: 'According to the text, marketing is best described as:', opts: ['Moving goods through wholesale and retail channels','Persuading large audiences through advertising campaigns','Cutting production costs to raise company profit','Managing profitable customer relationships'], ans: 3, exp: 'Marketing is fundamentally managing profitable customer relationships.' },
+      { id: 's1q2', s: 1, q: 'The twofold goal of marketing is to attract new customers by promising superior value and to:', opts: ['Match competitors\' prices in every market segment','Expand factory output at the lowest possible cost','Push competitors out of the target market completely','Keep and grow current customers via satisfaction'], ans: 3, exp: 'The twofold goal is attracting new customers and keeping/growing current ones through satisfaction.' },
+      { id: 's1q3', s: 1, q: 'Selling and advertising are described as:', opts: ['The entire marketing process from start to finish','The main goal of all customer research efforts','Only the tip of the marketing iceberg','A complete substitute for the marketing mix'], ans: 2, exp: 'Selling and advertising are only the tip of the marketing iceberg.' },
+      { id: 's1q4', s: 1, q: 'Which is the first step of the marketing process?', opts: ['Design a customer-driven marketing strategy','Build an integrated marketing program for buyers','Understand the marketplace and customer wants','Capture value from customers to create profit'], ans: 2, exp: 'Step 1 is understanding the marketplace and customer needs and wants.' },
+      { id: 's1q5', s: 1, q: 'When wants are backed by buying power, they become:', opts: ['Demands','Needs','Offerings','Exchanges'], ans: 0, exp: 'Wants backed by buying power become demands.' },
+      { id: 's1q6', s: 1, q: 'Which of the following is an example of a social need?', opts: ['Belonging and affection','Knowledge and self-expression','Warmth and safety','Food and clothing'], ans: 0, exp: 'Social needs include belonging and affection.' },
+      { id: 's1q7', s: 1, q: 'Marketing myopia occurs when sellers:', opts: ['Lower prices until rivals can no longer compete','Focus on products, not on the benefits they give','Serve only customers who are already loyal','Ignore the legal rules that govern their markets'], ans: 1, exp: 'Myopia is focusing more on the specific product than the benefits and experiences it produces.' },
+      { id: 's1q8', s: 1, q: 'Services are essentially:', opts: ['Tangible and easy to store','Intangible and give no ownership','Physical and owned after purchase','Standardized and identical each time'], ans: 1, exp: 'Services are intangible and do not result in ownership of anything.' },
+      // Session 2
+      { id: 's2q1', s: 2, q: 'If a company sets customer expectations too high, buyers will be:', opts: ['Delighted and eager to repurchase','Loyal and willing to pay more','Disappointed by the offering','Indifferent toward the company'], ans: 2, exp: 'Overpromising leads to buyer disappointment.' },
+      { id: 's2q2', s: 2, q: 'Marketing management is best defined as:', opts: ['Setting the lowest price among all competitors','Finding as many buyers as possible for a product','Managing the production schedules of a firm','The art and science of choosing target markets'], ans: 3, exp: 'It is the art and science of choosing target markets and building profitable relationships with them.' },
+      { id: 's2q3', s: 2, q: 'Which pair of questions must a marketing manager answer to design a winning strategy?', opts: ['Which customers to serve, and how to serve them best','How much to charge, and where to sell the product','What to produce, and how much to produce','Whom to hire, and how to train them'], ans: 0, exp: 'Target market (what customers) and value proposition (how to serve them best).' },
+      { id: 's2q4', s: 2, q: 'Dividing a market into groups of customers is called:', opts: ['Market segmentation','Product positioning','Marketing intelligence','Selecting the target market'], ans: 0, exp: 'Dividing a market into groups of buyers is market segmentation.' },
+      { id: 's2q5', s: 2, q: 'Demarketing is used to:', opts: ['Attract the largest possible number of new buyers','Copy the product features of competitors','Raise spending on advertising campaigns','Reduce or shift demand when it is excessive'], ans: 3, exp: 'Demarketing reduces or shifts excessive demand temporarily or permanently.' },
+      { id: 's2q6', s: 2, q: 'An exchange is the act of:', opts: ['Moving goods from the producer to the final buyer','Giving products away to attract new customers','Getting a desired object by offering something in return','Setting a price that covers all costs and profit'], ans: 2, exp: 'Exchange means obtaining a desired object by offering something in return.' },
+      { id: 's2q7', s: 2, q: 'A company\'s value proposition answers the customer\'s question:', opts: ['How much does this brand cost compared with others?','Why should I buy your brand rather than a competitor\'s?','Where can I find this brand near my home?','Who made this brand and when was it launched?'], ans: 1, exp: 'The value proposition explains why to buy your brand over a competitor\'s.' },
+      { id: 's2q8', s: 2, q: 'A market is the set of:', opts: ['Products and services that a company offers','Actual and potential buyers of a product or service','Competitors that sell the same product','Stores that distribute the company\'s goods'], ans: 1, exp: 'A market consists of actual and potential buyers.' },
+      // Session 3
+      { id: 's3q1', s: 3, q: 'Which concept holds that consumers favor products that are available and highly affordable?', opts: ['The production concept','The selling concept','The product concept','The societal marketing concept'], ans: 0, exp: 'The production concept emphasizes availability and affordability.' },
+      { id: 's3q2', s: 3, q: 'The "sense and respond" philosophy belongs to the:', opts: ['Product concept','Selling concept','Production concept','Marketing concept'], ans: 3, exp: 'The marketing concept is customer-centered "sense and respond".' },
+      { id: 's3q3', s: 3, q: 'The selling concept takes:', opts: ['An outside-in view beginning with the market','An inside-out view starting at the factory','A product view centered on innovation','A societal view focused on long-term welfare'], ans: 1, exp: 'Selling starts at the factory (inside-out).' },
+      { id: 's3q4', s: 3, q: 'The four Ps of the marketing mix are:', opts: ['Product, people, process, promotion','Planning, price, people, profit','Product, price, place, promotion','Product, performance, place, publicity'], ans: 2, exp: 'Product, Price, Place, Promotion.' },
+      { id: 's3q5', s: 3, q: 'Which concept holds that consumers favor products offering the most quality, performance, and innovative features?', opts: ['The production concept','The product concept','The selling concept','The societal marketing concept'], ans: 1, exp: 'The product concept focuses on quality, performance, and features.' },
+      { id: 's3q6', s: 3, q: 'The societal marketing concept balances company profits, consumer wants, and:', opts: ['Supplier costs','Competitors\' market share','Retailers\' margins','Society\'s interests'], ans: 3, exp: 'Societal marketing adds society\'s interests (human welfare).' },
+      { id: 's3q7', s: 3, q: 'The selling concept is typically practiced with:', opts: ['Specialty goods with strong brands','Convenience goods bought daily','Unsought goods','Industrial goods bought by firms'], ans: 2, exp: 'Heavy selling/promotion is typically used for unsought goods.' },
+      { id: 's3q8', s: 3, q: 'The marketing mix is:', opts: ['The set of tools used to carry out the strategy','The combination of products a company sells','The mixture of customers a company serves','The blend of raw materials used in production'], ans: 0, exp: 'It is the set of tactical tools (4 Ps) used to implement the strategy.' },
+      // Session 4
+      { id: 's4q1', s: 4, q: 'In its broader sense, customer relationship management is:', opts: ['A customer data management activity focused on records','Building profitable relationships with superior value','Increasing short-term sales through heavy promotion','Carefully managing touch points to maximize loyalty'], ans: 1, exp: 'Broad CRM is building and maintaining profitable relationships by delivering superior value and satisfaction.' },
+      { id: 's4q2', s: 4, q: 'Customer-perceived value is:', opts: ['The objective cost to the company of making the offering','The customer\'s view of benefits versus costs, relative to rivals','The final price the firm sets after adding up costs','The total amount one customer spends over a lifetime'], ans: 1, exp: 'Perceived value compares all benefits vs. all costs relative to competing offers.' },
+      { id: 's4q3', s: 4, q: 'If a product\'s performance exceeds expectations, the customer is:', opts: ['Dissatisfied with it','Indifferent to it','Only satisfied','Delighted'], ans: 3, exp: 'Performance exceeding expectations creates customer delight.' },
+      { id: 's4q4', s: 4, q: 'Customer evangelists are:', opts: ['Sales staff who are paid to promote products','Suppliers who recommend the firm to others','Competitors\' customers who switch brands often','Delighted customers who spread the word'], ans: 3, exp: 'Delighted customers who repeat-purchase and spread positive word of mouth.' },
+      { id: 's4q5', s: 4, q: 'Share of customer is:', opts: ['The share of a customer\'s purchasing a firm gets','The number of customers that a firm serves in total','The percentage of customers who stay loyal','The portion of the total market that a firm holds'], ans: 0, exp: 'It is the share of a customer\'s purchasing in the firm\'s product categories.' },
+      { id: 's4q6', s: 4, q: 'Customer equity is:', opts: ['The firm\'s current share of total sales','The book value of all physical assets and stock','Combined lifetime value of all present and future customers','Revenue earned from the most recent quarter'], ans: 2, exp: 'Total combined CLV of all current and potential customers.' },
+      { id: 's4q7', s: 4, q: 'Losing a customer means losing:', opts: ['The entire stream of purchases over a lifetime','Only the single sale that was just completed','Only the profit earned on the last purchase','The firm\'s whole share of the national market'], ans: 0, exp: 'Losing a customer means losing their customer lifetime value (CLV).' },
+      { id: 's4q8', s: 4, q: 'Sales and market share reflect the past, while customer equity suggests:', opts: ['The current price level charged to customers','The cost of acquiring each new customer today','The future value of the customer base','The past loyalty of every former customer'], ans: 2, exp: 'Customer equity is a forward-looking measure of future value.' },
+      // Session 5
+      { id: 's5q1', s: 5, q: 'Which customer group is highly loyal but not very profitable?', opts: ['Strangers','Butterflies','True friends','Barnacles'], ans: 3, exp: 'Barnacles are loyal but not very profitable.' },
+      { id: 's5q2', s: 5, q: 'The relationship strategy recommended for strangers is to:', opts: ['Not invest anything in them','Make continuous investments to delight them','Work hard to turn them into loyal buyers','Offer them cross-sell and up-sell programs'], ans: 0, exp: 'Strangers have little fit and lowest profit potential: don\'t invest.' },
+      { id: 's5q3', s: 5, q: 'Which customer group is both highly profitable and loyal?', opts: ['Loyal but low-profit barnacles','Short-term butterflies','True friends','Low-profit strangers'], ans: 2, exp: 'True friends are both profitable and loyal.' },
+      { id: 's5q4', s: 5, q: 'Butterflies are customers who are:', opts: ['Both profitable and loyal over time','Loyal but not very profitable','Neither loyal nor profitable','Profitable but not loyal'], ans: 3, exp: 'Butterflies are profitable but short-term (not loyal).' },
+      { id: 's5q5', s: 5, q: 'Different types of customers require:', opts: ['The same low-cost promotion for everyone','Different relationship strategies','Identical pricing in every customer segment','One standard loyalty program for all buyers'], ans: 1, exp: 'Different customer groups need tailored relationship strategies.' },
+      { id: 's5q6', s: 5, q: 'Which trend of the new marketing landscape is linked to the Internet?', opts: ['The digital age','Rapid globalization','The uncertain economic environment','The growth of not-for-profit marketing'], ans: 0, exp: 'The digital age centers on the Internet.' },
+      { id: 's5q7', s: 5, q: 'Which is one of the five trends of the new marketing landscape?', opts: ['Shrinking not-for-profit marketing','Declining use of the Internet','Rapid globalization','Stable and predictable economic conditions'], ans: 2, exp: 'Rapid globalization is one of the five key trends.' },
+      { id: 's5q8', s: 5, q: 'In the marketing process, the final step captures value from customers in the form of:', opts: ['Lower costs and shorter supply chains','Sales, profits, and customer equity','Higher prices and fewer competitors','Wider product lines and more outlets'], ans: 1, exp: 'Step 5 captures sales, profits, and long-term customer equity.' },
+      // Session 6
+      { id: 's6q1', s: 6, q: 'A café sells excellent coffee but ignores why customers visit and focuses only on its machines. This is an example of:', opts: ['Marketing myopia','The societal marketing concept','Customer equity building','Demarketing'], ans: 0, exp: 'Focusing only on the product/machine instead of customer benefits is marketing myopia.' },
+      { id: 's6q2', s: 6, q: 'A customer buys often, pays high prices, and will likely stay for years. This customer is a:', opts: ['True friend','Butterfly who will soon leave','Barnacle with low profit','Stranger with little fit'], ans: 0, exp: 'High profit + long-term loyalty = True friend.' },
+      { id: 's6q3', s: 6, q: 'A company puts all its effort into heavy promotion to sell what it already makes. Which orientation is this?', opts: ['Production concept','Marketing concept','Societal marketing concept','Selling concept'], ans: 3, exp: 'Heavy promotion to push existing products is the selling concept.' },
+      { id: 's6q4', s: 6, q: 'A phone maker promises modestly and then delivers more than it promised. Customers will most likely be:', opts: ['Merely disappointed','Dissatisfied','Delighted','Indifferent'], ans: 2, exp: 'Exceeding expectations delights customers.' },
+      { id: 's6q5', s: 6, q: 'A buyer needs a meal but chooses a particular burger because of local culture. The burger choice is a:', opts: ['Market','Basic need','Want','Demand without buying power'], ans: 2, exp: 'A need shaped by culture and personality is a want.' },
+      { id: 's6q6', s: 6, q: 'A company studies the market first and then designs products around customer needs. This reflects:', opts: ['An inside-out view','An outside-in view','A product-centered make-and-sell view','A factory-first sales view'], ans: 1, exp: 'Starting with the market is an outside-in view.' },
+      { id: 's6q7', s: 6, q: 'A bank encourages current customers to buy more of its services (cross-selling). This increases its:', opts: ['Value of its fixed costs','Market share','Number of competitors','Share of customer'], ans: 3, exp: 'Cross-selling grows share of customer.' },
+      { id: 's6q8', s: 6, q: 'A manager says customer equity matters more than this year\'s sales because it:', opts: ['Measures last year\'s profit more accurately','Suggests the future value of the customer base','Replaces the need to retain customers','Shows the firm\'s market share among competitors'], ans: 1, exp: 'Customer equity suggests the future value of the customer base.' },
+      // Session 7
+      { id: 's7q1', s: 7, q: 'Strategic planning develops a strategic fit between the organization\'s goals and capabilities and its:', opts: ['Annual sales and profit forecasts','Changing marketing opportunities','Current competitors and their prices','Existing production and storage capacity'], ans: 1, exp: 'It aligns goals/capabilities with changing marketing opportunities.' },
+      { id: 's7q2', s: 7, q: 'The annual and long-range plans deal with:', opts: ['Choosing which employees to promote each year','Adapting the firm to opportunities in a changing environment','Designing new advertising campaigns for each product','The company\'s current businesses and how to keep them going'], ans: 3, exp: 'Annual and long-range plans keep current businesses going.' },
+      { id: 's7q3', s: 7, q: 'The first step of corporate-level strategic planning is:', opts: ['Planning advertising and pricing for each brand','Setting detailed marketing budgets for every product line','Defining the company\'s overall purpose and mission','Designing the business portfolio of the company'], ans: 2, exp: 'Corporate planning starts by defining the company mission.' },
+      { id: 's7q4', s: 7, q: 'A market-oriented mission statement is defined in terms of:', opts: ['The sales and profits it wants to earn','The products the company makes and sells','The technology the company currently uses','Satisfying basic customer needs'], ans: 3, exp: 'Market-oriented missions focus on satisfying basic customer needs.' },
+      { id: 's7q5', s: 7, q: 'A clear mission statement acts as:', opts: ['An invisible hand that guides the organization\'s people','A legal contract binding suppliers and dealers','A short-term sales plan for marketing','A public relations slogan written for ads'], ans: 0, exp: 'It acts as an "invisible hand" guiding people in the organization.' },
+      { id: 's7q6', s: 7, q: 'The collection of businesses and products that make up the company is its:', opts: ['Value delivery network','Marketing mix','Business portfolio','Internal value chain'], ans: 2, exp: 'That is the definition of a business portfolio.' },
+      { id: 's7q7', s: 7, q: 'Strategic business units (SBUs) can be:', opts: ['A division, a product line, or a single product or brand','Only whole companies operating in several countries','Only independent firms that supply raw materials','Only departments that handle marketing and sales'], ans: 0, exp: 'An SBU can be a division, product line, or single product/brand.' },
+      { id: 's7q8', s: 7, q: 'Standard portfolio analysis evaluates SBUs on market attractiveness and:', opts: ['The number of employees working in the SBU','The strength of the SBU\'s position in that market','The age of the founders who started the SBU','The level of advertising spending by rivals'], ans: 1, exp: 'The two dimensions are market attractiveness and strength of position.' },
+      // Session 8
+      { id: 's8q1', s: 8, q: 'In the BCG growth-share matrix, market growth rate measures:', opts: ['Company strength in the market','Market attractiveness','Customer loyalty in the segment','The firm\'s profit margin on sales'], ans: 1, exp: 'Vertical axis (market growth rate) measures market attractiveness.' },
+      { id: 's8q2', s: 8, q: 'Starting up or buying businesses beyond current products and markets is:', opts: ['Market penetration','Diversification','Product development','Market development'], ans: 1, exp: 'New products + new markets = diversification.' },
+      { id: 's8q3', s: 8, q: 'High-growth, high-share businesses that need heavy investment are called:', opts: ['Question marks','Cash cows','Stars','Dogs'], ans: 2, exp: 'Stars have high growth and high relative market share.' },
+      { id: 's8q4', s: 8, q: 'Which SBUs produce the cash used to pay bills and support other SBUs?', opts: ['Dogs','Stars','Question marks','Cash cows'], ans: 3, exp: 'Cash cows generate cash for the rest of the firm.' },
+      { id: 's8q5', s: 8, q: 'Low-share business units in high-growth markets are:', opts: ['Question marks','Cash cows that fund other units','Stars that turn into cash cows','Dogs with little cash promise'], ans: 0, exp: 'Question marks have high growth and low relative share.' },
+      { id: 's8q6', s: 8, q: 'The four strategies for each SBU are:', opts: ['Build, hold, harvest, and divest','Plan, implement, control, and analyze','Penetrate, develop, diversify, and expand','Prune, price, promote, and position'], ans: 0, exp: 'Build, Hold, Harvest, and Divest.' },
+      { id: 's8q7', s: 8, q: 'A problem with matrix approaches is that they:', opts: ['Ignore market share and growth rates completely','Are cheap and quick for managers to implement','Give little advice for planning the future','Can only be used by single-product companies'], ans: 2, exp: 'Matrices classify current businesses but give little future planning advice.' },
+      { id: 's8q8', s: 8, q: 'Making more sales without changing the original product is:', opts: ['Diversification','Market development','Product development','Market penetration'], ans: 3, exp: 'Existing product + existing market = market penetration.' }
+    ];
+
+    // =========================================================================
+    // 5. DATA: ALL 16 ESSAY QUESTIONS
+    // =========================================================================
+    const ESSAYS = [
+      { s: 1, q: 'Distinguish between needs, wants, and demands, using the Big Mac example, and explain why marketers did not create human needs.', keys: ['Needs = states of deprivation (physical, social, individual); built into human makeup, not created by marketers.','Wants = needs shaped by culture & personality (e.g., needing food, wanting a Big Mac, fries, and soft drink).','Demands = wants backed by buying power.'] },
+      { s: 1, q: 'Explain the five steps of the marketing process and show how the first four steps create value for customers while the last step captures value in return.', keys: ['Steps 1–4 create value: (1) Understand marketplace, (2) Design strategy, (3) Build marketing program, (4) Build profitable relationships & delight.','Step 5 captures value: sales, profits, and long-term customer equity.'] },
+      { s: 2, q: 'Explain how a marketing manager designs a customer-driven strategy, covering market segmentation, target marketing, demarketing, and the value proposition.', keys: ['Answer 2 questions: What customers will we serve? How can we serve them best?','Segmentation divides market into groups; targeting selects which segments to serve.','Demarketing reduces/shifts excessive demand.','Value proposition answers: "Why buy your brand over a competitor\'s?"'] },
+      { s: 2, q: 'Define a market and describe the marketing system, including its actors and the environmental forces that affect them, and explain why exchange relationships matter.', keys: ['Market = actual & potential buyers sharing a need/want.','Actors: suppliers, company, competitors, intermediaries, end users.','Forces: technological, political-legal, social-cultural, demographic, economic.','Exchange creates value for both parties and builds long-term relationships.'] },
+      { s: 3, q: 'Compare the selling concept and the marketing concept in terms of starting point, focus, means, and ends, and explain why the marketing concept is outside-in.', keys: ['Selling: Factory → Existing products → Selling & promoting → Profits via sales volume (Inside-out).','Marketing: Market → Customer needs → Integrated marketing → Profits via satisfaction (Outside-in).','Outside-in starts with customer needs rather than what the factory already makes.'] },
+      { s: 3, q: 'Explain each of the four Ps and why the firm must blend them into an integrated marketing program.', keys: ['Product: need-satisfying offering. Price: what to charge. Place: availability/distribution. Promotion: communication & persuasion.','All four must work together consistently to communicate and deliver the intended value proposition.'] },
+      { s: 4, q: 'Explain how customer satisfaction leads to loyalty and customer equity, and why customer equity may be a better measure than current sales.', keys: ['Delighted customers repeat-purchase and become evangelists → higher retention & CLV.','Customer equity = total combined CLV of all present and future customers.','Sales/market share reflect the past; customer equity suggests the future value of the customer base.'] },
+      { s: 4, q: 'Explain CRM in its narrow and broad senses, and describe the role of customer-perceived value and satisfaction.', keys: ['Narrow CRM: data management & touch points to maximize loyalty.','Broad CRM: overall process of building/maintaining profitable relationships via superior value & satisfaction.','Perceived value = benefits vs. costs relative to rivals; Satisfaction = performance vs. expectations.'] },
+      { s: 5, q: 'Describe the four customer relationship groups and the strategy suited to each.', keys: ['Strangers (low profit, low loyalty): Don\'t invest.','Butterflies (high profit, low loyalty): Enjoy briefly.','True friends (high profit, high loyalty): Continuous investment.','Barnacles (low profit, high loyalty): Manage differently / low-cost approach.'] },
+      { s: 5, q: 'Explain why different types of customers need different relationship strategies, and summarize the five-step marketing process.', keys: ['Not all loyal customers are profitable (barnacles), and some disloyal ones are (butterflies).','Tailoring strategy maximizes profitability and retention.','5 steps: Understand → Design strategy → Build program → Build relationships → Capture value.'] },
+      { s: 6, q: 'Choose a local business and explain how it should apply the marketing concept using needs, wants, demands, and customer value.', keys: ['Identify basic human need, specific cultural want, and buying power (demand).','Show how the business focuses on benefits/experiences (avoiding myopia) and delivers superior value.'] },
+      { s: 6, q: 'Classify five customers of a business into strangers, butterflies, true friends, and barnacles, and recommend a strategy for each.', keys: ['Plot/classify by Loyalty (low/high) and Profitability (low/high).','Match each accurately to: don\'t invest, enjoy briefly, invest continuously, or low-cost approach.'] },
+      { s: 7, q: 'Explain the corporate-level strategic planning process, from defining the mission to the marketing and other functional plans.', keys: ['1. Defining the company mission → 2. Setting objectives & goals → 3. Designing the business portfolio → 4. Planning marketing & functional strategies at the business unit/product level.'] },
+      { s: 7, q: 'Describe the characteristics of a good market-oriented mission statement, and explain why it should not be stated as making more sales or profits.', keys: ['Clear, meaningful, specific, motivating, emphasizes strengths, acts as an "invisible hand."','Defined by basic customer needs (market-oriented), not products/technology.','Profits are a reward for creating value, not the mission itself.'] },
+      { s: 8, q: 'Describe the four types of SBUs in the BCG growth-share matrix and the four strategies a company can pursue.', keys: ['Stars (high growth/high share), Cash cows (low growth/high share), Question marks (high growth/low share), Dogs (low growth/low share).','Strategies: Build, Hold, Harvest, Divest.'] },
+      { s: 8, q: 'Explain the problems with matrix approaches, and describe the four growth strategies of the product/market expansion grid.', keys: ['Problems: difficult, time-consuming, costly; hard to define SBUs/measure share & growth; little advice for future planning.','Grid: Market penetration (existing/existing), Market development (existing/new), Product development (new/existing), Diversification (new/new).'] }
+    ];
+
+    // =========================================================================
+    // 6. NAVIGATION & TABS
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+      });
+
+      document.getElementById('mobile-drawer').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. STATS & DASHBOARD
+    // =========================================================================
+    function updateStatsUI() {
+      const mastery = Math.round(((state.completedSessions.length / 8) * 40) + ((state.masteredCards.length / VOCAB.length) * 35) + ((Object.keys(state.quizAnswers).length / MCQS.length) * 25));
+      document.getElementById('sidebar-xp').textContent = state.xp;
+      document.getElementById('mobile-xp').textContent = state.xp;
+      document.getElementById('dash-xp').textContent = state.xp;
+      document.getElementById('sidebar-streak').innerHTML = `<i class="fa-solid fa-fire text-orange-500 mr-1"></i>${state.streak}`;
+      document.getElementById('mobile-streak').textContent = state.streak;
+      document.getElementById('dash-streak').textContent = state.streak;
+      document.getElementById('dash-cards').textContent = state.masteredCards.length;
+      document.getElementById('dash-cards-total').textContent = VOCAB.length;
+      document.getElementById('dash-rush-best').textContent = state.rushBest;
+      document.getElementById('sidebar-mastery-bar').style.width = `${Math.min(100, mastery)}%`;
+      document.getElementById('sidebar-mastery-text').textContent = `${Math.min(100, mastery)}%`;
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById('dashboard-sessions-grid');
+      grid.innerHTML = LESSONS.map(l => {
+        const done = state.completedSessions.includes(l.id);
+        return `
+          <div onclick="openLesson(${l.id})" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border ${done ? 'border-teal-400 dark:border-teal-600' : 'border-slate-200 dark:border-slate-800'} hover:border-indigo-500 transition shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${done ? 'bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300' : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300'}">Session ${l.id}</span>
+              ${done ? '<i class="fa-solid fa-circle-check text-teal-500 text-lg"></i>' : '<i class="fa-regular fa-circle text-slate-300 dark:text-slate-600 text-lg"></i>'}
+            </div>
+            <div>
+              <h4 class="font-bold text-sm">${l.shortTitle}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${l.objective}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateStatsUI();
+    }
+
+    // =========================================================================
+    // 8. LESSON EXPLORER
+    // =========================================================================
+    let currentLessonId = 1;
+    function openLesson(id) {
+      currentLessonId = id;
+      document.getElementById('lesson-selector').value = String(id);
+      renderLesson(id);
+      switchTab('lessons');
+    }
+
+    function renderLesson(id) {
+      currentLessonId = Number(id);
+      const l = LESSONS.find(x => x.id === currentLessonId);
+      const done = state.completedSessions.includes(l.id);
+
+      document.getElementById('lesson-pills').innerHTML = LESSONS.map(x => `
+        <button onclick="renderLesson(${x.id})" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${x.id === currentLessonId ? 'bg-indigo-600 text-white shadow' : state.completedSessions.includes(x.id) ? 'bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
+          S${x.id} ${state.completedSessions.includes(x.id) ? '✓' : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('lesson-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Chapter ${l.id <= 6 ? 1 : 2}</span>
+            <h3 class="text-xl sm:text-2xl font-extrabold mt-1">${l.title}</h3>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1"><strong>Objective:</strong> ${l.objective}</p>
+          </div>
+          <button onclick="toggleSessionComplete(${l.id})" class="shrink-0 px-4 py-2.5 rounded-xl font-bold text-sm transition ${done ? 'bg-teal-600 text-white' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+            ${done ? '<i class="fa-solid fa-check mr-1"></i> Completed' : 'Mark Complete (+50 XP)'}
+          </button>
+        </div>
+        ${l.sections.map(sec => `
+          <div class="space-y-3">
+            <h4 class="text-base sm:text-lg font-bold text-indigo-700 dark:text-indigo-300">${sec.heading}</h4>
+            ${sec.html ? sec.html : ''}
+            ${sec.bullets ? `<ul class="space-y-2 text-sm sm:text-base text-slate-700 dark:text-slate-300 list-disc pl-5">${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+            ${sec.table ? `
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                    <tr>${sec.table.headers.map(h => `<th class="px-4 py-2.5 font-bold">${h}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                    ${sec.table.rows.map(r => `<tr>${r.map(c => `<td class="px-4 py-2.5">${c}</td>`).join('')}</tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function toggleSessionComplete(id) {
+      if (!state.completedSessions.includes(id)) {
+        state.completedSessions.push(id);
+        addXP(50, `Completed Session ${id}!`);
+        if (state.completedSessions.length === 8) launchConfetti();
+      } else {
+        state.completedSessions = state.completedSessions.filter(x => x !== id);
+        saveState();
+      }
+      renderLesson(id);
+      renderDashboard();
+    }
+
+    // =========================================================================
+    // 9. VOCAB & FLASHCARDS
+    // =========================================================================
+    let filteredVocab = [...VOCAB];
+    let fcIndex = 0;
+
+    function filterVocab() {
+      const s = document.getElementById('vocab-session-filter').value;
+      const q = document.getElementById('vocab-search').value.toLowerCase();
+      filteredVocab = VOCAB.filter(v => (s === 'all' || String(v.s) === s) && (v.term.toLowerCase().includes(q) || v.def.toLowerCase().includes(q)));
+      fcIndex = 0;
+      updateFlashcardUI();
+      renderGlossary();
+    }
+
+    function updateFlashcardUI() {
+      const card = filteredVocab[fcIndex];
+      document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+      if (!card) {
+        document.getElementById('fc-term').textContent = 'No matching terms';
+        document.getElementById('fc-def').textContent = 'Try another search or session filter.';
+        document.getElementById('fc-counter').textContent = '0 of 0';
+        return;
+      }
+      document.getElementById('fc-counter').textContent = `Card ${fcIndex + 1} of ${filteredVocab.length}`;
+      document.getElementById('fc-session-tag').textContent = `Session ${card.s}`;
+      document.getElementById('fc-term').textContent = card.term;
+      document.getElementById('fc-def').textContent = card.def;
+      const mastered = state.masteredCards.includes(card.id);
+      const badge = document.getElementById('fc-status-badge');
+      badge.textContent = mastered ? 'Mastered ✓' : 'Learning';
+      badge.className = mastered ? 'px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300' : 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+    }
+
+    function flipFlashcard() { document.getElementById('flashcard-inner').classList.toggle('rotate-y-180'); }
+    function nextFlashcard() { if (filteredVocab.length) { fcIndex = (fcIndex + 1) % filteredVocab.length; updateFlashcardUI(); } }
+    function prevFlashcard() { if (filteredVocab.length) { fcIndex = (fcIndex - 1 + filteredVocab.length) % filteredVocab.length; updateFlashcardUI(); } }
+    function shuffleFlashcards() { filteredVocab.sort(() => Math.random() - 0.5); fcIndex = 0; updateFlashcardUI(); showToast('Flashcards shuffled!', 'info'); }
+    function markFlashcard(gotIt) {
+      const card = filteredVocab[fcIndex];
+      if (!card) return;
+      if (gotIt) {
+        if (!state.masteredCards.includes(card.id)) {
+          state.masteredCards.push(card.id);
+          addXP(10, `Mastered "${card.term}"`);
+        }
+      } else {
+        state.masteredCards = state.masteredCards.filter(id => id !== card.id);
+        saveState();
+      }
+      nextFlashcard();
+    }
+
+    function renderGlossary() {
+      document.getElementById('glossary-view').innerHTML = filteredVocab.map(v => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-indigo-700 dark:text-indigo-300">${v.term}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">S${v.s}</span>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-300">${v.def}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. PRACTICE QUIZ BANK (64 MCQS + 16 ESSAYS)
+    // =========================================================================
+    function renderQuizMCQs() {
+      const s = document.getElementById('quiz-session-filter').value;
+      const list = MCQS.filter(q => s === 'all' || String(q.s) === s);
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      document.getElementById('quiz-mcq-list').innerHTML = list.map((q, idx) => {
+        const picked = state.quizAnswers[q.id];
+        const isAnswered = picked !== undefined;
+        if (isAnswered) {
+          answeredCount++;
+          if (picked === q.ans) correctCount++;
+        }
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Session ${q.s} · Q${idx + 1}</span>
+            </div>
+            <p class="font-semibold text-sm sm:text-base">${q.q}</p>
+            <div class="grid grid-cols-1 gap-2">
+              ${q.opts.map((opt, oi) => {
+                let cls = 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800';
+                if (isAnswered) {
+                  if (oi === q.ans) cls = 'border-teal-500 bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 font-semibold';
+                  else if (oi === picked) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-200';
+                }
+                return `<button onclick="answerMCQ('${q.id}', ${oi})" class="w-full text-left px-4 py-2.5 rounded-xl border text-sm transition ${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+              }).join('')}
+            </div>
+            ${isAnswered ? `<p class="text-xs text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 p-3 rounded-xl"><strong>Explanation:</strong> ${q.exp}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('quiz-score-pill').textContent = `Score: ${correctCount} / ${list.length}`;
+    }
+
+    function answerMCQ(qId, optIdx) {
+      if (state.quizAnswers[qId] !== undefined) return;
+      state.quizAnswers[qId] = optIdx;
+      const q = MCQS.find(x => x.id === qId);
+      if (optIdx === q.ans) {
+        state.streak++;
+        addXP(15, 'Correct answer!');
+      } else {
+        state.streak = 0;
+        saveState();
+      }
+      renderQuizMCQs();
+    }
+
+    function renderQuizEssays() {
+      const s = document.getElementById('quiz-session-filter').value;
+      const list = ESSAYS.filter(e => s === 'all' || String(e.s) === s);
+      document.getElementById('quiz-essay-list').innerHTML = list.map((e, i) => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Session ${e.s} · Essay ${i + 1}</span>
+          <p class="font-semibold text-sm sm:text-base">${e.q}</p>
+          <textarea rows="3" placeholder="Draft your answer here..." class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <details class="bg-indigo-50/70 dark:bg-indigo-950/40 rounded-xl p-3">
+            <summary class="text-xs font-bold text-indigo-700 dark:text-indigo-300 cursor-pointer">Show Model Answer Key Points</summary>
+            <ul class="mt-2 list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
+              ${e.keys.map(k => `<li>${k}</li>`).join('')}
+            </ul>
+          </details>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 11. QUESTION RUSH (TIMED ARCADE MODE)
+    // =========================================================================
+    let rushDuration = 60, rushUseLives = true, rushTimerId = null;
+    let rushTime = 60, rushScore = 0, rushLives = 3, rushCombo = 0, rushTotal = 0, rushCorrect = 0, rushMissed = [], rushPool = [], rushCurrent = null;
+
+    function setRushTime(sec) {
+      rushDuration = sec;
+      document.getElementById('rush-t60').className = sec === 60 ? 'py-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 font-bold text-sm' : 'py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm';
+      document.getElementById('rush-t90').className = sec === 90 ? 'py-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 font-bold text-sm' : 'py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm';
+    }
+
+    function toggleRushLives() {
+      rushUseLives = !rushUseLives;
+      document.getElementById('rush-lives-btn').textContent = rushUseLives ? '3 Hearts: ON' : '3 Hearts: OFF';
+    }
+
+    function showRushSetup() {
+      clearInterval(rushTimerId);
+      document.getElementById('rush-setup').classList.remove('hidden');
+      document.getElementById('rush-playing').classList.add('hidden');
+      document.getElementById('rush-gameover').classList.add('hidden');
+    }
+
+    function startRush() {
+      clearInterval(rushTimerId);
+      rushTime = rushDuration; rushScore = 0; rushLives = 3; rushCombo = 0; rushTotal = 0; rushCorrect = 0; rushMissed = [];
+      rushPool = [...MCQS].sort(() => Math.random() - 0.5);
+      document.getElementById('rush-setup').classList.add('hidden');
+      document.getElementById('rush-gameover').classList.add('hidden');
+      document.getElementById('rush-playing').classList.remove('hidden');
+      updateRushHUD();
+      nextRushQ();
+      rushTimerId = setInterval(() => {
+        rushTime--;
+        document.getElementById('rush-timer').textContent = rushTime;
+        if (rushTime <= 0) endRush();
+      }, 1000);
+    }
+
+    function getRushMult() {
+      if (rushCombo >= 10) return 5;
+      if (rushCombo >= 5) return 3;
+      if (rushCombo >= 3) return 2;
+      return 1;
+    }
+
+    function updateRushHUD() {
+      document.getElementById('rush-timer').textContent = rushTime;
+      document.getElementById('rush-score').textContent = rushScore;
+      document.getElementById('rush-hearts').textContent = rushUseLives ? '❤️'.repeat(Math.max(0, rushLives)) : '∞';
+      const mult = getRushMult();
+      const cb = document.getElementById('rush-combo-badge');
+      cb.textContent = `x${mult} (${rushCombo}🔥)`;
+      cb.className = mult >= 3 ? 'px-3 py-1 rounded-full bg-orange-500 text-white font-bold text-sm pulse-glow' : 'px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-bold text-sm';
+    }
+
+    function nextRushQ() {
+      if (!rushPool.length) rushPool = [...MCQS].sort(() => Math.random() - 0.5);
+      rushCurrent = rushPool.pop();
+      document.getElementById('rush-q-session').textContent = `Session ${rushCurrent.s}`;
+      document.getElementById('rush-q-text').textContent = rushCurrent.q;
+      document.getElementById('rush-options').innerHTML = rushCurrent.opts.map((o, i) => `
+        <button onclick="answerRush(${i})" class="w-full text-left px-4 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-medium text-sm transition">${o}</button>
+      `).join('');
+    }
+
+    function answerRush(i) {
+      rushTotal++;
+      if (i === rushCurrent.ans) {
+        rushCorrect++;
+        rushCombo++;
+        const pts = 100 * getRushMult();
+        rushScore += pts;
+        if (rushCombo % 5 === 0) {
+          rushTime += 5;
+          showToast('🔥 5-in-a-row! +5s Bonus Time!', 'warn');
+        }
+      } else {
+        rushCombo = 0;
+        rushMissed.push(rushCurrent);
+        if (rushUseLives) {
+          rushLives--;
+          if (rushLives <= 0) { endRush(); return; }
+        }
+      }
+      updateRushHUD();
+      nextRushQ();
+    }
+
+    function endRush() {
+      clearInterval(rushTimerId);
+      document.getElementById('rush-playing').classList.add('hidden');
+      document.getElementById('rush-gameover').classList.remove('hidden');
+      const acc = rushTotal ? Math.round((rushCorrect / rushTotal) * 100) : 0;
+      if (rushScore > state.rushBest) {
+        state.rushBest = rushScore;
+        launchConfetti();
+      }
+      addXP(Math.min(150, Math.round(rushScore / 20)), 'Question Rush complete!');
+      document.getElementById('rush-final-score').textContent = rushScore;
+      document.getElementById('rush-final-acc').textContent = acc + '%';
+      document.getElementById('rush-final-best').textContent = state.rushBest;
+      const ml = document.getElementById('rush-missed-list');
+      ml.innerHTML = rushMissed.length ? rushMissed.map(m => `
+        <div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-xs">
+          <p class="font-bold">${m.q}</p>
+          <p class="text-teal-600 dark:text-teal-400 mt-1"><strong>Correct:</strong> ${m.opts[m.ans]}</p>
+        </div>
+      `).join('') : '<p class="text-xs text-teal-600 font-semibold">Zero missed questions! Flawless! 🎉</p>';
+    }
+
+    // =========================================================================
+    // 12. INTERACTIVE STUDY GAMES
+    // =========================================================================
+    function openGame(type) {
+      const arena = document.getElementById('game-arena');
+      if (type === 'match') startMatchGame(arena);
+      else if (type === 'bcg') startBCGGame(arena);
+      else if (type === 'customer') startCustomerGame(arena);
+      else if (type === 'orientation') startOrientationGame(arena);
+    }
+
+    // Game 1: Term Match
+    function startMatchGame(arena) {
+      const picks = [...VOCAB].sort(() => Math.random() - 0.5).slice(0, 6);
+      const defs = [...picks].sort(() => Math.random() - 0.5);
+      let selTerm = null, matched = 0;
+
+      arena.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-lg">Term Match Game</h3>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50" id="match-count">0 / 6 Matched</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-2" id="match-terms">
+              ${picks.map(p => `<button data-id="${p.id}" class="match-term w-full p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 font-bold text-sm text-left hover:border-indigo-500 transition">${p.term}</button>`).join('')}
+            </div>
+            <div class="space-y-2" id="match-defs">
+              ${defs.map(d => `<button data-id="${d.id}" class="match-def w-full p-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-xs text-left hover:border-teal-500 transition">${d.def}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      arena.querySelectorAll('.match-term').forEach(btn => {
+        btn.onclick = () => {
+          arena.querySelectorAll('.match-term').forEach(b => b.classList.remove('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/60'));
+          btn.classList.add('border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/60');
+          selTerm = btn;
+        };
+      });
+      arena.querySelectorAll('.match-def').forEach(btn => {
+        btn.onclick = () => {
+          if (!selTerm) return;
+          if (selTerm.dataset.id === btn.dataset.id) {
+            selTerm.classList.add('bg-teal-100', 'dark:bg-teal-900/40', 'border-teal-500', 'opacity-60', 'pointer-events-none');
+            btn.classList.add('bg-teal-100', 'dark:bg-teal-900/40', 'border-teal-500', 'opacity-60', 'pointer-events-none');
+            selTerm = null; matched++;
+            document.getElementById('match-count').textContent = `${matched} / 6 Matched`;
+            if (matched === 6) {
+              addXP(40, 'Term Match cleared!');
+              launchConfetti();
+            }
+          } else {
+            showToast('Not a match — try again!', 'error');
+          }
+        };
+      });
+    }
+
+    // Game 2: BCG Matrix Classifier
+    const BCG_CASES = [
+      { text: 'Market-leading smartphone division in a rapidly booming global market needing heavy R&D.', ans: 'Star' },
+      { text: 'Classic soda brand with dominant market share in a slow-growing mature market generating huge cash.', ans: 'Cash Cow' },
+      { text: 'New AI wearable startup in a hot high-growth market, currently holding only 2% market share.', ans: 'Question Mark' },
+      { text: 'Legacy DVD player division in a shrinking market with very low market share.', ans: 'Dog' }
+    ];
+    function startBCGGame(arena) {
+      const c = BCG_CASES[Math.floor(Math.random() * BCG_CASES.length)];
+      arena.innerHTML = `
+        <div class="text-center max-w-xl mx-auto space-y-5">
+          <h3 class="font-bold text-lg text-amber-600 dark:text-amber-400">BCG Matrix Classifier</h3>
+          <p class="text-base sm:text-lg font-medium bg-slate-100 dark:bg-slate-800 p-5 rounded-2xl">"${c.text}"</p>
+          <div class="grid grid-cols-2 gap-3">
+            ${['Star','Cash Cow','Question Mark','Dog'].map(opt => `<button onclick="checkGameAns('${opt}','${c.ans}','bcg')" class="py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-amber-500 font-bold text-sm transition">${opt}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Game 3: Customer Group Sorter
+    const CUST_CASES = [
+      { text: 'Loyalty: 2/10 · Profitability: 2/10 — Buys rarely and costs more to serve than they bring in.', ans: 'Stranger' },
+      { text: 'Loyalty: 3/10 · Profitability: 9/10 — Spends big on promotions, then switches brands.', ans: 'Butterfly' },
+      { text: 'Loyalty: 9/10 · Profitability: 8/10 — Loves the brand, buys often at full price.', ans: 'True Friend' },
+      { text: 'Loyalty: 8/10 · Profitability: 2/10 — Has been a customer for 10 years, tiny account balance.', ans: 'Barnacle' }
+    ];
+    function startCustomerGame(arena) {
+      const c = CUST_CASES[Math.floor(Math.random() * CUST_CASES.length)];
+      arena.innerHTML = `
+        <div class="text-center max-w-xl mx-auto space-y-5">
+          <h3 class="font-bold text-lg text-teal-600 dark:text-teal-400">Customer Group Sorter</h3>
+          <p class="text-base sm:text-lg font-medium bg-slate-100 dark:bg-slate-800 p-5 rounded-2xl">"${c.text}"</p>
+          <div class="grid grid-cols-2 gap-3">
+            ${['Stranger','Butterfly','True Friend','Barnacle'].map(opt => `<button onclick="checkGameAns('${opt}','${c.ans}','customer')" class="py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-teal-500 font-bold text-sm transition">${opt}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // Game 4: Orientation Detective
+    const ORI_CASES = [
+      { text: 'A firm focuses only on lowering costs and making its products widely available.', ans: 'Production' },
+      { text: 'A firm keeps adding new features to its phone without asking customers what they want.', ans: 'Product' },
+      { text: 'A firm runs heavy promotion to push unsought insurance policies.', ans: 'Selling' },
+      { text: 'A firm studies customer needs and delivers more satisfaction than competitors.', ans: 'Marketing' },
+      { text: 'A firm balances company profits, consumer wants, and society\'s long-term well-being.', ans: 'Societal Marketing' }
+    ];
+    function startOrientationGame(arena) {
+      const c = ORI_CASES[Math.floor(Math.random() * ORI_CASES.length)];
+      arena.innerHTML = `
+        <div class="text-center max-w-xl mx-auto space-y-5">
+          <h3 class="font-bold text-lg text-rose-600 dark:text-rose-400">Orientation Detective</h3>
+          <p class="text-base sm:text-lg font-medium bg-slate-100 dark:bg-slate-800 p-5 rounded-2xl">"${c.text}"</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${['Production','Product','Selling','Marketing','Societal Marketing'].map(opt => `<button onclick="checkGameAns('${opt}','${c.ans}','orientation')" class="py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-rose-500 font-bold text-sm transition">${opt}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkGameAns(picked, correct, nextGame) {
+      if (picked === correct) {
+        addXP(20, `Spot on! It's ${correct}!`);
+      } else {
+        showToast(`Oops! The answer was ${correct}.`, 'error');
+      }
+      openGame(nextGame);
+    }
+
+    // =========================================================================
+    // 13. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Nav listeners
+      document.querySelectorAll('.nav-btn, .nav-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('mobile-menu-btn').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
+      document.getElementById('mobile-drawer-close').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+      document.getElementById('theme-toggle-desktop').onclick = toggleTheme;
+      document.getElementById('theme-toggle-mobile').onclick = toggleTheme;
+
+      // Lesson selector
+      document.getElementById('lesson-selector').onchange = (e) => renderLesson(e.target.value);
+
+      // Vocab toggles & filters
+      document.getElementById('vocab-mode-flashcards').onclick = () => {
+        document.getElementById('flashcard-view').classList.remove('hidden');
+        document.getElementById('glossary-view').classList.add('hidden');
+        document.getElementById('vocab-mode-flashcards').classList.add('bg-white','dark:bg-slate-900','shadow-sm');
+        document.getElementById('vocab-mode-glossary').classList.remove('bg-white','dark:bg-slate-900','shadow-sm');
+      };
+      document.getElementById('vocab-mode-glossary').onclick = () => {
+        document.getElementById('flashcard-view').classList.add('hidden');
+        document.getElementById('glossary-view').classList.remove('hidden');
+        document.getElementById('vocab-mode-glossary').classList.add('bg-white','dark:bg-slate-900','shadow-sm');
+        document.getElementById('vocab-mode-flashcards').classList.remove('bg-white','dark:bg-slate-900','shadow-sm');
+      };
+      document.getElementById('vocab-session-filter').onchange = filterVocab;
+      document.getElementById('vocab-search').oninput = filterVocab;
+
+      // Quiz toggles & filters
+      document.getElementById('quiz-type-mcq').onclick = () => {
+        document.getElementById('quiz-mcq-list').classList.remove('hidden');
+        document.getElementById('quiz-essay-list').classList.add('hidden');
+        document.getElementById('quiz-type-mcq').classList.add('bg-white','dark:bg-slate-900','shadow-sm');
+        document.getElementById('quiz-type-essay').classList.remove('bg-white','dark:bg-slate-900','shadow-sm');
+      };
+      document.getElementById('quiz-type-essay').onclick = () => {
+        document.getElementById('quiz-mcq-list').classList.add('hidden');
+        document.getElementById('quiz-essay-list').classList.remove('hidden');
+        document.getElementById('quiz-type-essay').classList.add('bg-white','dark:bg-slate-900','shadow-sm');
+        document.getElementById('quiz-type-mcq').classList.remove('bg-white','dark:bg-slate-900','shadow-sm');
+      };
+      document.getElementById('quiz-session-filter').onchange = () => { renderQuizMCQs(); renderQuizEssays(); };
+      document.getElementById('quiz-reset-btn').onclick = () => { state.quizAnswers = {}; saveState(); renderQuizMCQs(); showToast('Quiz answers reset.', 'info'); };
+
+      // Render initial views
+      switchTab('dashboard');
+      renderDashboard();
+      renderLesson(1);
+      filterVocab();
+      renderQuizMCQs();
+      renderQuizEssays();
+    });
+  </script>
+</body>
+</html>
